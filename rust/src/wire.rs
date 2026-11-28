@@ -135,9 +135,37 @@ extern "C" {
 
     // android/log.h
     pub fn __android_log_print(prio: c_int, tag: *const c_char, fmt: *const c_char, ...) -> c_int;
+    // sys/system_properties.h
+    fn __system_property_get(name: *const c_char, value: *mut c_char) -> c_int;
+}
+
+/// Centralized verbose-logging gate. The vendor property is an alias and
+/// takes precedence; "1"/"true" enables, an unset/"0"/"false" value disables.
+pub fn debug_enabled() -> bool {
+    fn read(key: &str) -> Option<String> {
+        let key = CString::new(key).ok()?;
+        let mut buf = vec![0u8; PROP_VALUE_MAX];
+        let n = unsafe { __system_property_get(key.as_ptr(), buf.as_mut_ptr() as *mut c_char) };
+        if n <= 0 {
+            return None;
+        }
+        buf.truncate(n as usize);
+        String::from_utf8(buf).ok()
+    }
+
+    if let Some(value) = read("persist.vendor.rianixia.debug") {
+        return value == "1" || value == "true";
+    }
+    read("persist.sys.rianixia.debug")
+        .map(|value| value == "1" || value == "true")
+        .unwrap_or(false)
 }
 
 pub fn log(level: c_int, tag: &str, msg: &str) {
+    // INFO and below is verbose output; WARN/ERROR report real failures.
+    if level <= LOG_LEVEL_INFO && !debug_enabled() {
+        return;
+    }
     let tag = match CString::new(tag) {
         Ok(t) => t,
         Err(_) => return,

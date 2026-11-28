@@ -49,3 +49,17 @@ export ROM_TREE=/path/to/unpacked/android/tree
 `scripts/stage_rust.sh` installs the built service into an unpacked vendor tree at `bin/hw/vendor.oplus.hardware.urcc-service` and verifies its mode, ELF dependencies and interface hash. `ROM_TREE` selects the destination tree; the script saves any file already at that path to `build/backup/` before replacing it.
 
 `scripts/stage_vendor.sh` additionally installs the init rc and VINTF fragment from `scripts/`. Neither script repacks or flashes an image.
+
+## Debug logging
+
+Verbose logging is off by default in both the C++ and Rust services. All
+DEBUG/INFO/VERBOSE log calls are gated by `persist.sys.rianixia.debug`; the
+vendor alias `persist.vendor.rianixia.debug` takes precedence when set. `1` or
+`true` enables debug output, unset/`0`/`false` keeps logcat quiet:
+
+    adb shell setprop persist.sys.rianixia.debug 1
+
+The init rc's former `vendor.urcc.debug=1` trigger now uses this property.
+`UrccSim`, the development-only resource simulator, only runs when debug is
+enabled. Restart the service after changing the property. ERROR/WARN logs for
+genuine failures remain unconditional; AIDL methods are unchanged.

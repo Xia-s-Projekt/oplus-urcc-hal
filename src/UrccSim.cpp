@@ -19,6 +19,8 @@
 #include <cstring>
 #include <string>
 
+#include "debug_log.h"
+
 namespace aidl::vendor::oplus::hardware::urcc::impl::oplus {
 namespace {
 
@@ -167,6 +169,10 @@ bool read_mali_busy(long long* busy_ns, long long* idle_ns) {
 }  // namespace
 
 void UrccSim::start() {
+    // This simulator is development-only: it writes synthetic resource values
+    // once a second and must never run on a production boot.
+    if (!rianixia_debug::debug_enabled()) return;
+
     mkdir(kSimDir, 0777);
 
     long long prev_busy[8] = {0};

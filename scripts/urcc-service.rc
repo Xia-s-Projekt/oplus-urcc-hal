@@ -16,5 +16,5 @@ on post-fs-data
     mkdir /data/vendor/urcc 0777 system system
     mkdir /data/vendor/uah 0777 system system
 
-on property:vendor.urcc.debug=1
+on property:persist.sys.rianixia.debug=1
     mkdir /data/vendor/urcc 0777 system system

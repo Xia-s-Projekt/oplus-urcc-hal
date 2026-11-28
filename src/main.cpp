@@ -20,6 +20,7 @@
 #include <android/binder_process.h>
 #include <android/binder_status.h>
 #include <android/log.h>
+#include "debug_log.h"
 #include <pthread.h>
 #include <sched.h>
 
@@ -59,13 +60,15 @@ int main(int argc, char** argv) {
     if (rc != 0) {
         __android_log_print(ANDROID_LOG_ERROR, kLogTag, "set SCHED_FIFO failed %s",
                             strerror(rc));
-    } else {
+    } else if (rianixia_debug::debug_enabled()) {
         __android_log_print(ANDROID_LOG_INFO, kLogTag, "scheduler:%d",
                             param.sched_priority);
     }
     pthread_setname_np(pthread_self(), kThreadName);
 
-    __android_log_print(ANDROID_LOG_INFO, kLogTag, "Urcc HAL AIDL Service is started.");
+    if (rianixia_debug::debug_enabled()) {
+        __android_log_print(ANDROID_LOG_INFO, kLogTag, "Urcc HAL AIDL Service is started.");
+    }
 
     ABinderProcess_joinThreadPool();
 
